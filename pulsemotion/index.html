@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PulseMotion — Fleet Energy Mission Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0e0e0e;--paper:#f7f5f0;--paper2:#eeebe4;--rule:#d4cfc6;--accent:#c8390a;--muted:#7a756c;--mono:'DM Mono',monospace;--serif:'Instrument Serif',serif;--sans:'DM Sans',sans-serif}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+nav{position:sticky;top:0;z-index:50;background:var(--paper);border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;padding:16px 48px}
+.nav-brand{display:flex;flex-direction:column;font-family:var(--mono);font-size:13px;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.nav-brand span{font-size:9px;color:var(--muted);font-weight:300;letter-spacing:0.12em;margin-top:1px}
+.nav-links{display:flex;gap:36px;list-style:none}
+.nav-links a{font-family:var(--mono);font-size:11px;color:var(--muted);text-decoration:none;letter-spacing:0.1em;text-transform:uppercase;transition:color .15s}
+.nav-links a:hover{color:var(--ink)}
+.nav-cta{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:10px 22px;text-decoration:none;transition:background .15s}
+.nav-cta:hover{background:var(--accent)}
+section{position:relative}
+.container{max-width:1080px;margin:0 auto;padding:0 48px}
+#hero{padding:100px 0 80px;border-bottom:1px solid var(--rule)}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--accent);margin-bottom:36px}
+.hero-eyebrow::before{content:'◆';font-size:7px}
+.hero-headline{font-family:var(--serif);font-size:clamp(40px,5.5vw,72px);line-height:1.1;letter-spacing:-0.01em;color:var(--ink);max-width:860px;margin-bottom:32px}
+.hero-headline em{font-style:italic;color:var(--accent)}
+.hero-sub{font-size:17px;color:var(--muted);max-width:560px;line-height:1.75;margin-bottom:48px;font-weight:300}
+.hero-actions{display:flex;align-items:center;gap:24px;margin-bottom:72px}
+.btn-primary{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:14px 32px;text-decoration:none;transition:background .15s,transform .1s;display:inline-block}
+.btn-primary:hover{background:var(--accent);transform:translateY(-1px)}
+.btn-ghost{font-family:var(--mono);font-size:11px;color:var(--muted);text-decoration:none;letter-spacing:0.06em}
+.btn-ghost:hover{color:var(--ink)}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule);padding-top:40px;max-width:680px}
+.stat-item{padding-right:40px}
+.stat-item+.stat-item{border-left:1px solid var(--rule);padding-left:40px}
+.stat-label{font-family:var(--mono);font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.stat-value{font-family:var(--serif);font-size:28px;color:var(--ink);line-height:1}
+.stat-value em{font-size:14px;font-style:normal;color:var(--muted);margin-left:4px;font-family:var(--sans)}
+.sec-header{display:flex;align-items:baseline;justify-content:space-between;padding:60px 0 48px;border-bottom:1px solid var(--rule);margin-bottom:56px}
+.sec-num{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:0.14em;margin-right:16px}
+.sec-title{font-family:var(--serif);font-size:clamp(28px,3vw,42px);color:var(--ink);font-weight:400}
+.sec-tag{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase}
+#problem{background:var(--paper);padding:0 0 80px}
+.problem-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-bottom:56px}
+.problem-lead{font-family:var(--serif);font-size:22px;color:var(--ink);line-height:1.55;font-style:italic}
+.problem-body{display:flex;flex-direction:column;gap:20px}
+.problem-item{display:flex;gap:16px;padding-bottom:20px;border-bottom:1px solid var(--rule)}
+.problem-item:last-child{border-bottom:none}
+.pi-bullet{flex-shrink:0;font-family:var(--mono);font-size:10px;color:var(--accent);margin-top:4px;letter-spacing:0.1em}
+.pi-text{font-size:15px;color:var(--ink);line-height:1.6}
+.pi-text strong{font-weight:600}
+.blindspot-row{display:grid;grid-template-columns:repeat(3,1fr);background:var(--ink);color:var(--paper)}
+.bs-cell{padding:36px 32px;border-right:1px solid rgba(255,255,255,0.1)}
+.bs-cell:last-child{border-right:none}
+.bs-word{font-family:var(--serif);font-size:30px;color:rgba(255,255,255,0.15);text-decoration:line-through;text-decoration-color:var(--accent);margin-bottom:12px;display:block}
+.bs-desc{font-family:var(--mono);font-size:12px;color:rgba(255,255,255,0.55);line-height:1.6}
+#product{background:var(--paper2);padding:0 0 80px}
+.product-intro{display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-bottom:64px;align-items:start}
+.product-lede{font-family:var(--serif);font-size:20px;line-height:1.6;color:var(--ink)}
+.product-not{border:1px solid var(--rule);padding:28px 32px;background:var(--paper)}
+.not-label{font-family:var(--mono);font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+.not-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--rule);font-family:var(--mono);font-size:13px;color:var(--muted)}
+.not-item:last-child{border-bottom:none}
+.not-item::before{content:'✕';color:var(--rule);font-size:10px}
+.capabilities{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;background:var(--rule);border:1px solid var(--rule)}
+.cap-card{background:var(--paper);padding:32px 36px}
+.cap-num{font-family:var(--mono);font-size:9px;color:var(--accent);letter-spacing:0.18em;margin-bottom:14px}
+.cap-title{font-family:var(--serif);font-size:20px;color:var(--ink);margin-bottom:10px}
+.cap-desc{font-size:14px;color:var(--muted);line-height:1.65}
+#output{background:var(--paper);padding:0 0 80px}
+.output-frame{background:var(--ink);max-width:680px;font-family:var(--mono)}
+.output-topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-bottom:1px solid rgba(255,255,255,0.08)}
+.output-title{font-size:10px;color:rgba(255,255,255,0.4);letter-spacing:0.14em;text-transform:uppercase}
+.output-timestamp{font-size:10px;color:rgba(255,255,255,0.25)}
+.output-vehicle-id{padding:24px 24px 0;font-size:11px;color:rgba(255,255,255,0.35);letter-spacing:0.12em;text-transform:uppercase}
+.output-rows{padding:16px 24px 24px;display:flex;flex-direction:column}
+.o-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:13px}
+.o-row:last-child{border-bottom:none}
+.o-key{color:rgba(255,255,255,0.45)}
+.o-val{color:rgba(255,255,255,0.9);font-weight:500}
+.o-val.high{color:#e05a2b}
+.o-val.warn{color:#d4a017}
+.o-val.ok{color:#5aaa76}
+.output-footer{padding:14px 24px;border-top:1px solid rgba(255,255,255,0.08);font-size:10px;color:rgba(255,255,255,0.2);letter-spacing:0.1em}
+#roadmap{background:var(--paper2);padding:0 0 80px}
+.roadmap-list{display:flex;flex-direction:column;border:1px solid var(--rule)}
+.rm-row{display:grid;grid-template-columns:200px 1fr;border-bottom:1px solid var(--rule)}
+.rm-row:last-child{border-bottom:none}
+.rm-row.active{background:var(--paper)}
+.rm-left{padding:28px 32px;border-right:1px solid var(--rule);display:flex;flex-direction:column;justify-content:center;gap:10px}
+.rm-phase{font-family:var(--mono);font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted)}
+.rm-phase.now{color:var(--accent)}
+.rm-status{display:inline-block;padding:3px 10px;font-family:var(--mono);font-size:9px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase}
+.rm-status.active-badge{background:var(--accent);color:white}
+.rm-status.future-badge{background:transparent;border:1px solid var(--rule);color:var(--muted)}
+.rm-right{padding:28px 36px}
+.rm-title{font-family:var(--serif);font-size:20px;color:var(--ink);margin-bottom:8px}
+.rm-desc{font-size:14px;color:var(--muted);line-height:1.6;max-width:580px}
+.rm-note{margin-top:10px;font-family:var(--mono);font-size:11px;color:var(--accent);font-style:italic}
+footer{background:var(--ink);color:var(--paper);padding:56px 48px}
+.footer-inner{max-width:1080px;margin:0 auto}
+.footer-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:48px;padding-bottom:48px;border-bottom:1px solid rgba(255,255,255,0.1)}
+.footer-name{font-family:var(--mono);font-size:16px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--paper);margin-bottom:8px}
+.footer-tagline{font-family:var(--mono);font-size:11px;color:rgba(255,255,255,0.35);letter-spacing:0.1em}
+.footer-systems{margin-top:16px;display:flex;gap:16px}
+.footer-sys{font-family:var(--mono);font-size:10px;color:rgba(255,255,255,0.3);letter-spacing:0.1em}
+.footer-contact-label{font-family:var(--mono);font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:8px}
+.footer-contact a{font-family:var(--mono);font-size:13px;color:rgba(255,255,255,0.7);text-decoration:none}
+.footer-contact a:hover{color:var(--paper)}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center}
+.footer-legal{font-family:var(--mono);font-size:10px;color:rgba(255,255,255,0.2)}
+.footer-note{font-family:var(--mono);font-size:10px;color:rgba(255,255,255,0.2);max-width:400px;text-align:right;line-height:1.6}
+@media(max-width:768px){nav{padding:14px 24px}.nav-links,.nav-cta{display:none}.container{padding:0 24px}.hero-headline{font-size:36px}.hero-stats,.problem-grid,.product-intro,.capabilities{grid-template-columns:1fr}.blindspot-row{grid-template-columns:1fr}.bs-cell{border-right:none;border-bottom:1px solid rgba(255,255,255,0.1)}.rm-row{grid-template-columns:1fr}.rm-left{border-right:none;border-bottom:1px solid var(--rule)}.footer-top{flex-direction:column;gap:32px}.footer-bottom{flex-direction:column;gap:12px}.footer-note{text-align:left}.sec-header{flex-direction:column;gap:8px}}
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-brand" href="#">PulseMotion<span>Fleet Energy Intelligence</span></a>
+  <ul class="nav-links">
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#product">Product</a></li>
+    <li><a href="#output">Output</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+  </ul>
+  <a href="/cdn-cgi/l/email-protection#94fee1e7e0fdf7f1f5e0e0f5fcbae4e1f8e7f1f9fbe0fdfbfad4f3f9f5fdf8baf7fbf9" class="nav-cta">Request Pilot</a>
+</nav>
+
+<section id="hero">
+  <div class="container">
+    <div class="hero-eyebrow">Pre-Dispatch Energy Intelligence</div>
+    <h1 class="hero-headline">Know Which Vehicles Will<br/><em>Fail Tomorrow</em> — Before<br/>They Leave the Depot.</h1>
+    <p class="hero-sub">PulseMotion is a fleet-layer measurement and classification system that predicts energy-related mission failure before dispatch.</p>
+    <div class="hero-actions">
+      <a href="/cdn-cgi/l/email-protection#f3998680879a9096928787929bdd83869f80969e9c879a9c9db3949e929a9fdd909c9e" class="btn-primary">Request Pilot Access</a>
+      <a href="#product" class="btn-ghost">See the system →</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item"><div class="stat-label">Current Phase</div><div class="stat-value">01 <em>of 04</em></div></div>
+      <div class="stat-item"><div class="stat-label">Classification Layers</div><div class="stat-value">3</div></div>
+      <div class="stat-item"><div class="stat-label">Status</div><div class="stat-value" style="font-size:18px;font-family:var(--mono);letter-spacing:0.04em;">Pilot Ready</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="problem">
+  <div class="container">
+    <div class="sec-header">
+      <div style="display:flex;align-items:baseline;gap:16px;"><span class="sec-num">§ 01</span><h2 class="sec-title">Operational Blindness<br/>Before Dispatch</h2></div>
+      <span class="sec-tag">The Problem</span>
+    </div>
+    <div class="problem-grid">
+      <div class="problem-lead">Fleet managers know a vehicle failed.<br/>They do not know <em>why</em>.<br/>They cannot know <em>before it leaves</em>.</div>
+      <div class="problem-body">
+        <div class="problem-item"><div class="pi-bullet">01</div><div class="pi-text"><strong>Fleets track vehicles.</strong> Location, speed, status. What they don't track: the energy risk profile of each vehicle before the next mission.</div></div>
+        <div class="problem-item"><div class="pi-bullet">02</div><div class="pi-text"><strong>Fleets analyse failure after the fact.</strong> Post-mission telemetry captures what happened. Nothing classifies what was <em>about to happen</em> at 06:00.</div></div>
+        <div class="problem-item"><div class="pi-bullet">03</div><div class="pi-text"><strong>No system classifies dominant energy variance</strong> by causal factor before dispatch. The abort happens. The cause is unlogged. The pattern repeats.</div></div>
+        <div class="problem-item"><div class="pi-bullet">04</div><div class="pi-text"><strong>Unclassified failure is operationally unstable.</strong> You cannot budget for it. You cannot staff against it. You cannot justify its cost to a board.</div></div>
+      </div>
+    </div>
+    <div class="blindspot-row">
+      <div class="bs-cell"><span class="bs-word">Unmeasured</span><div class="bs-desc">No instrument captures energy variance at mission granularity before dispatch</div></div>
+      <div class="bs-cell"><span class="bs-word">Unclassified</span><div class="bs-desc">No taxonomy assigns dominant cause to energy-related mission failure</div></div>
+      <div class="bs-cell"><span class="bs-word">Unbudgetable</span><div class="bs-desc">Without classification, operational loss cannot be quantified or forecast</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="product">
+  <div class="container">
+    <div class="sec-header">
+      <div style="display:flex;align-items:baseline;gap:16px;"><span class="sec-num">§ 02</span><h2 class="sec-title">The Mission<br/>Energy Layer</h2></div>
+      <span class="sec-tag">The Product</span>
+    </div>
+    <div class="product-intro">
+      <p class="product-lede">PulseMotion is not a tracking system. It is not route optimisation. It is <em>diagnostic authority over energy-related mission reliability</em> — delivered as a classification layer that sits above your existing telematics.</p>
+      <div class="product-not">
+        <div class="not-label">This is not</div>
+        <div class="not-item">Telematics or GPS tracking</div>
+        <div class="not-item">Route optimisation software</div>
+        <div class="not-item">Battery management firmware</div>
+        <div class="not-item">Driver behaviour scoring</div>
+        <div class="not-item">Energy consumption reporting</div>
+      </div>
+    </div>
+    <div class="capabilities">
+      <div class="cap-card"><div class="cap-num">CAPABILITY 01</div><div class="cap-title">Pre-Dispatch Risk Classification</div><p class="cap-desc">Each vehicle receives a mission energy risk score before dispatch. Go, Marginal, or No-Go — grounded in energy coefficient analysis, not assumption.</p></div>
+      <div class="cap-card"><div class="cap-num">CAPABILITY 02</div><div class="cap-title">Energy Variance Attribution</div><p class="cap-desc">When a risk signal fires, PulseMotion attributes the dominant cause: auxiliary load deviation, cargo weight variance, thermal efficiency, or propulsion pattern drift.</p></div>
+      <div class="cap-card"><div class="cap-num">CAPABILITY 03</div><div class="cap-title">Fleet Reliability Score</div><p class="cap-desc">A weekly fleet-level score against a calibrated baseline. The first time fleet operations directors can state a reliability number for energy mission performance.</p></div>
+      <div class="cap-card"><div class="cap-num">CAPABILITY 04</div><div class="cap-title">Structured Failure Taxonomy</div><p class="cap-desc">A formal classification system for energy-related mission failure. Not a log — a ledger. Each abort event enters a structured record with attributed cause and confidence rating.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="output">
+  <div class="container">
+    <div class="sec-header">
+      <div style="display:flex;align-items:baseline;gap:16px;"><span class="sec-num">§ 03</span><h2 class="sec-title">Sample Pre-Dispatch<br/>Risk Output</h2></div>
+      <span class="sec-tag">System Output</span>
+    </div>
+    <div class="output-frame">
+      <div class="output-topbar"><span class="output-title">PulseMotion / Pre-Dispatch Classification</span><span class="output-timestamp">06:14:32 — Depot A</span></div>
+      <div class="output-vehicle-id">Vehicle: EV-17 &nbsp;·&nbsp; Route: R-09 &nbsp;·&nbsp; Est. Duration: 4h 12m</div>
+      <div class="output-rows">
+        <div class="o-row"><span class="o-key">Dispatch Risk Score</span><span class="o-val high">HIGH — 74%</span></div>
+        <div class="o-row"><span class="o-key">Dominant Variance Factor</span><span class="o-val warn">Auxiliary Load Deviation (+31%)</span></div>
+        <div class="o-row"><span class="o-key">Secondary Factor</span><span class="o-val">Cargo Weight Underestimate</span></div>
+        <div class="o-row"><span class="o-key">Projected Range Shortfall</span><span class="o-val high">−11%</span></div>
+        <div class="o-row"><span class="o-key">Thermal Coefficient Status</span><span class="o-val warn">Marginal (4°C below baseline)</span></div>
+        <div class="o-row"><span class="o-key">Historical Pattern Match</span><span class="o-val">3 of last 7 similar dispatches: abort</span></div>
+        <div class="o-row"><span class="o-key">Recommended Action</span><span class="o-val high">Hold — Verify auxiliary load config</span></div>
+        <div class="o-row"><span class="o-key">Classification Confidence</span><span class="o-val ok">88%</span></div>
+      </div>
+      <div class="output-footer">PulseMotion Phase 1 Output · Mission Energy Classification · Simulated Model Data</div>
+    </div>
+    <div style="display:flex;gap:16px;margin-top:32px;flex-wrap:wrap;">
+      <a href="/pulsemotion/report/" class="btn-primary">View Sample Report</a>
+      <a href="/pulsemotion/dashboard/" class="btn-ghost">View Fleet Dashboard →</a>
+    </div>
+  </div>
+</section>
+
+<section id="roadmap">
+  <div class="container">
+    <div class="sec-header">
+      <div style="display:flex;align-items:baseline;gap:16px;"><span class="sec-num">§ 04</span><h2 class="sec-title">Build Sequence</h2></div>
+      <span class="sec-tag">Roadmap</span>
+    </div>
+    <div class="roadmap-list">
+      <div class="rm-row active">
+        <div class="rm-left"><div class="rm-phase now">Phase 01 — Now</div><div class="rm-status active-badge">Active</div></div>
+        <div class="rm-right"><div class="rm-title">Measurement &amp; Classification</div><p class="rm-desc">Instrument trip-level energy variables. Deploy failure taxonomy. Generate structured Mission Energy Reports. Establish fleet baseline where none previously existed.</p><div class="rm-note">Objective: Prove classification accuracy before claiming reduction impact.</div></div>
+      </div>
+      <div class="rm-row">
+        <div class="rm-left"><div class="rm-phase">Phase 02</div><div class="rm-status future-badge">Planned</div></div>
+        <div class="rm-right"><div class="rm-title">Predictive Optimisation</div><p class="rm-desc">Pre-dispatch scoring becomes predictive. Operators move from reactive classification to proactive prevention. Risk scores calibrated against accumulating fleet history.</p></div>
+      </div>
+      <div class="rm-row">
+        <div class="rm-left"><div class="rm-phase">Phase 03</div><div class="rm-status future-badge">Planned</div></div>
+        <div class="rm-right"><div class="rm-title">Cross-Fleet Failure Registry</div><p class="rm-desc">Anonymised multi-fleet classification data builds an industry-level failure taxonomy. Operators begin benchmarking reliability against calibrated sector norms.</p></div>
+      </div>
+      <div class="rm-row">
+        <div class="rm-left"><div class="rm-phase">Phase 04</div><div class="rm-status future-badge">Target</div></div>
+        <div class="rm-right"><div class="rm-title">Reliability Benchmark Standard</div><p class="rm-desc">Target outcome after calibrated multi-fleet dataset. PulseMotion becomes the measurement standard for energy mission reliability in electric fleet operations globally.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div>
+        <div class="footer-name">PulseMotion</div>
+        <div class="footer-tagline">Fleet-Layer Energy Mission Intelligence</div>
+        <div class="footer-systems"><span class="footer-sys">SECU — Measurement Layer</span><span class="footer-sys" style="opacity:0.4">·</span><span class="footer-sys">EcoDrive — Intelligence Layer</span></div>
+      </div>
+      <div class="footer-contact">
+        <div class="footer-contact-label">Pilot Enquiries</div>
+        <a href="/cdn-cgi/l/email-protection#e78d9294938e8482869393868fc997928b94828a88938e8889a7808a868e8bc984888a"><span class="__cf_email__" data-cfemail="02687771766b6167637676636a2c72776e71676f6d766b6d6c42656f636b6e2c616d6f">[email&#160;protected]</span></a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-legal

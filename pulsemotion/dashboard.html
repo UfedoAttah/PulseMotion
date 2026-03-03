@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PulseMotion — Fleet Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0c0c;--surface:#131313;--surface2:#191919;--border:#222;--border2:#2a2a2a;--ink:#f0ede8;--ink2:#aaa;--ink3:#666;--accent:#e04a1a;--green:#2eb872;--amber:#d4920a;--blue:#3a8fd4;--mono:'DM Mono',monospace;--sans:'DM Sans',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:13px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh}
+.shell{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+/* SIDEBAR */
+.sidebar{background:var(--surface);border-right:1px solid var(--border);padding:0;display:flex;flex-direction:column}
+.sidebar-logo{padding:20px 20px 16px;border-bottom:1px solid var(--border)}
+.logo-name{font-family:var(--mono);font-size:13px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink)}
+.logo-tag{font-family:var(--mono);font-size:9px;color:var(--ink3);letter-spacing:0.12em;margin-top:2px}
+.sidebar-nav{padding:12px 0;flex:1}
+.nav-section-label{font-family:var(--mono);font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--ink3);padding:12px 20px 6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;font-size:12px;color:var(--ink3);cursor:pointer;transition:all .15s;border-left:2px solid transparent}
+.nav-item:hover{color:var(--ink);background:var(--surface2)}
+.nav-item.active{color:var(--ink);background:var(--surface2);border-left-color:var(--accent)}
+.nav-item .icon{width:14px;text-align:center;font-size:11px;opacity:0.7}
+.sidebar-footer{padding:16px 20px;border-top:1px solid var(--border)}
+.sf-row{font-family:var(--mono);font-size:9px;color:var(--ink3);letter-spacing:0.1em;margin-bottom:4px}
+.sf-status{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9px;color:var(--green)}
+.sf-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 6px rgba(46,184,114,0.5)}
+/* MAIN */
+.main{display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;height:52px;display:flex;align-items:center;justify-content:space-between}
+.topbar-left{display:flex;align-items:center;gap:16px}
+.topbar-title{font-size:14px;font-weight:600;color:var(--ink)}
+.topbar-sub{font-family:var(--mono);font-size:10px;color:var(--ink3);letter-spacing:0.08em}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.topbar-badge{font-family:var(--mono);font-size:9px;letter-spacing:0.12em;text-transform:uppercase;padding:4px 10px;border:1px solid var(--border2);color:var(--ink3)}
+.refresh-btn{font-family:var(--mono);font-size:9px;letter-spacing:0.1em;text-transform:uppercase;padding:6px 14px;background:var(--accent);color:white;border:none;cursor:pointer}
+.content{padding:24px 28px;flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:24px}
+/* TOP METRICS ROW */
+.metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.metric-card{background:var(--surface);border:1px solid var(--border);padding:18px 20px}
+.mc-label{font-family:var(--mono);font-size:9px;letter-spacing:0.16em;text-transform:uppercase;color:var(--ink3);margin-bottom:10px}
+.mc-value{font-size:28px;font-weight:700;color:var(--ink);line-height:1;margin-bottom:6px}
+.mc-value.red{color:var(--accent)}
+.mc-value.amber{color:var(--amber)}
+.mc-value.green{color:var(--green)}
+.mc-sub{font-family:var(--mono);font-size:10px;color:var(--ink3)}
+.mc-trend{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:9px;margin-top:8px}
+.mc-trend.up{color:var(--accent)}
+.mc-trend.down{color:var(--green)}
+.mc-trend.flat{color:var(--ink3)}
+/* MIDDLE ROW */
+.mid-row{display:grid;grid-template-columns:1fr 380px;gap:16px}
+.chart-card{background:var(--surface);border:1px solid var(--border);padding:20px}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.card-title{font-size:13px;font-weight:600;color:var(--ink)}
+.card-meta{font-family:var(--mono);font-size:9px;color:var(--ink3);letter-spacing:0.1em}
+/* BAR CHART */
+.bar-chart{display:flex;flex-direction:column;gap:14px}
+.bc-row{display:flex;align-items:center;gap:12px}
+.bc-label{font-size:12px;color:var(--ink2);width:180px;flex-shrink:0}
+.bc-track{flex:1;height:10px;background:var(--surface2);position:relative}
+.bc-fill{height:100%;transition:width .4s ease}
+.bc-fill.f1{background:var(--accent)}
+.bc-fill.f2{background:var(--amber)}
+.bc-fill.f3{background:var(--blue)}
+.bc-fill.f4{background:var(--ink3)}
+.bc-pct{font-family:var(--mono);font-size:10px;color:var(--ink3);width:36px;text-align:right;flex-shrink:0}
+/* TREND CARD */
+.trend-card{background:var(--surface);border:1px solid var(--border);padding:20px}
+.trend-grid{display:flex;flex-direction:column;gap:0}
+.tg-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
+.tg-row:last-child{border-bottom:none}
+.tg-week{font-family:var(--mono);font-size:10px;color:var(--ink3)}
+.tg-score{font-family:var(--mono);font-size:13px;font-weight:500}
+.tg-score.improving{color:var(--green)}
+.tg-score.stable{color:var(--amber)}
+.tg-score.declining{color:var(--accent)}
+.tg-bar{flex:1;margin:0 12px;height:4px;background:var(--surface2)}
+.tg-fill{height:100%}
+.tg-fill.green{background:var(--green)}
+.tg-fill.amber{background:var(--amber)}
+.tg-fill.red{background:var(--accent)}
+/* BOTTOM TABLE */
+.table-card{background:var(--surface);border:1px solid var(--border);padding:20px}
+.risk-table{width:100%;border-collapse:collapse}
+.risk-table th{font-family:var(--mono);font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink3);text-align:left;padding:8px 12px;border-bottom:1px solid var(--border2)}
+.risk-table td{padding:11px 12px;border-bottom:1px solid var(--border);font-size:12px}
+.risk-table tr:last-child td{border-bottom:none}
+.risk-table tr:hover td{background:var(--surface2)}
+.vid{font-family:var(--mono);font-weight:500;font-size:12px}
+.risk-pct{font-family:var(--mono);font-size:12px}
+.risk-pct.high{color:var(--accent)}
+.risk-pct.med{color:var(--amber)}
+.risk-pct.low{color:var(--green)}
+.risk-badge{display:inline-block;padding:2px 8px;font-family:var(--mono);font-size:9px;letter-spacing:0.06em}
+.rb-high{background:rgba(224,74,26,0.15);color:var(--accent)}
+.rb-med{background:rgba(212,146,10,0.15);color:var(--amber)}
+.rb-low{background:rgba(46,184,114,0.15);color:var(--green)}
+.action-btn{font-family:var(--mono);font-size:9px;letter-spacing:0.08em;padding:3px 10px;border:1px solid var(--border2);color:var(--ink3);cursor:pointer;background:none;transition:all .15s}
+.action-btn:hover{border-color:var(--accent);color:var(--accent)}
+.action-btn.hold{border-color:rgba(224,74,26,0.4);color:var(--accent)}
+</style>
+</head>
+<body>
+<div style="background:#0e0e0e;padding:12px 32px;display:flex;align-items:center;justify-content:space-between;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.08em;position:fixed;top:0;left:0;right:0;z-index:9999;">
+  <a href="/pulsemotion/" style="color:#f5f5f3;text-decoration:none;opacity:0.7;">← Back to PulseMotion</a>
+  <a href="/pulsemotion/report/" style="color:#f5f5f3;text-decoration:none;opacity:0.7;">View Report →</a>
+</div>
+<div style="height:40px;"></div>
+<div class="shell">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-name">PulseMotion</div>
+    <div class="logo-tag">Fleet Energy Intelligence</div>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-section-label">Operations</div>
+    <div class="nav-item active"><span class="icon">◈</span> Fleet Overview</div>
+    <div class="nav-item"><span class="icon">⊡</span> Pre-Dispatch Queue</div>
+    <div class="nav-item"><span class="icon">◷</span> Live Missions</div>
+    <div class="nav-section-label">Intelligence</div>
+    <div class="nav-item"><span class="icon">◫</span> Risk Classification</div>
+    <div class="nav-item"><span class="icon">◬</span> Failure Registry</div>
+    <div class="nav-item"><span class="icon">◭</span> Weekly Reports</div>
+    <div class="nav-section-label">System</div>
+    <div class="nav-item"><span class="icon">◌</span> Vehicle Profiles</div>
+    <div class="nav-item"><span class="icon">◎</span> Model Settings</div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="sf-row">Depot North · Pilot Alpha</div>
+    <div class="sf-row" style="margin-bottom:8px">Week 04 · Jan 2026</div>
+    <div class="sf-status"><div class="sf-dot"></div>Classification Active</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title">Fleet Overview</div>
+      <div class="topbar-sub">Pre-Dispatch Intelligence · 06:08 AM</div>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-badge">Phase 1 · Measurement</div>
+      <button class="refresh-btn">↻ Refresh</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- TOP METRICS -->
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div class="mc-label">Fleet Reliability Score</div>
+        <div class="mc-value">67<span style="font-size:16px;font-weight:400;color:var(--ink3)">/100</span></div>
+        <div class="mc-sub">Week 04 baseline</div>
+        <div class="mc-trend flat">→ Establishing baseline</div>
+      </div>
+      <div class="metric-card">
+        <div class="mc-label">High Risk Today</div>
+        <div class="mc-value red">5</div>
+        <div class="mc-sub">Vehicles flagged ≥65%</div>
+        <div class="mc-trend up">↑ +2 vs yesterday</div>
+      </div>
+      <div class="metric-card">
+        <div class="mc-label">Dominant Risk Category</div>
+        <div class="mc-value" style="font-size:16px;font-weight:600;margin-top:4px">Aux Load</div>
+        <div class="mc-sub" style="margin-top:6px">Variance</div>
+        <div class="mc-trend flat">38% of aborts W04</div>
+      </div>
+      <div class="metric-card">
+        <div class="mc-label">Energy Variance Trend</div>
+        <div class="mc-value amber">+9.2%</div>
+        <div class="mc-sub">Above projection</div>
+        <div class="mc-trend up">↑ Widening this week</div>
+      </div>
+    </div>
+
+    <!-- MID ROW: BAR CHART + TREND -->
+    <div class="mid-row">
+      <div class="chart-card">
+        <div class="card-header">
+          <div class="card-title">Failure Category Distribution — Week 04</div>
+          <div class="card-meta">9 classified aborts · 14 near-aborts</div>
+        </div>
+        <div class="bar-chart">
+          <div class="bc-row">
+            <div class="bc-label">Auxiliary Load Variance</div>
+            <div class="bc-track"><div class="bc-fill f1" style="width:38%"></div></div>
+            <div class="bc-pct">38%</div>
+          </div>
+          <div class="bc-row">
+            <div class="bc-label">Cargo Weight Underestimate</div>
+            <div class="bc-track"><div class="bc-fill f2" style="width:27%"></div></div>
+            <div class="bc-pct">27%</div>
+          </div>
+          <div class="bc-row">
+            <div class="bc-label">Thermal Efficiency Deviation</div>
+            <div class="bc-track"><div class="bc-fill f3" style="width:22%"></div></div>
+            <div class="bc-pct">22%</div>
+          </div>
+          <div class="bc-row">
+            <div class="bc-label">Driver Pattern Variance</div>
+            <div class="bc-track"><div class="bc-fill f4" style="width:13%"></div></div>
+            <div class="bc-pct">13%</div>
+          </div>
+        </div>
+        <div style="margin-top:20px;padding:12px 14px;background:var(--surface2);font-family:var(--mono);font-size:10px;color:var(--ink3);line-height:1.6">
+          Classification confidence: 79% (simulated model, Week 4 of calibration). Confidence expected to improve with live fleet data ingestion.
+        </div>
+      </div>
+
+      <div class="trend-card">
+        <div class="card-header">
+          <div class="card-title">Reliability Score Trend</div>
+          <div class="card-meta">4 weeks</div>
+        </div>
+        <div class="trend-grid">
+          <div class="tg-row">
+            <div class="tg-week">Week 01</div>
+            <div class="tg-bar"><div class="tg-fill red" style="width:55%"></div></div>
+            <div class="tg-score declining">55</div>
+          </div>
+          <div class="tg-row">
+            <div class="tg-week">Week 02</div>
+            <div class="tg-bar"><div class="tg-fill amber" style="width:61%"></div></div>
+            <div class="tg-score stable">61</div>
+          </div>
+          <div class="tg-row">
+            <div class="tg-week">Week 03</div>
+            <div class="tg-bar"><div class="tg-fill amber" style="width:64%"></div></div>
+            <div class="tg-score stable">64</div>
+          </div>
+          <div class="tg-row">
+            <div class="tg-week">Week 04</div>
+            <div class="tg-bar"><div class="tg-fill green" style="width:67%"></div></div>
+            <div class="tg-score improving">67</div>
+          </div>
+        </div>
+        <div style="margin-top:16px;padding:12px 14px;background:var(--surface2);font-family:var(--mono);font-size:10px;color:var(--ink3);line-height:1.6">
+          Trajectory: +12 points over 4 weeks. Source of improvement: auxiliary load profile corrections on EV-09 and EV-17 in Week 03.
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM: TOP 5 HIGH RISK TABLE -->
+    <div class="table-card">
+      <div class="card-header">
+        <div class="card-title">Highest-Risk Vehicles — Next Dispatch Window</div>
+        <div class="card-meta">Sorted by risk score · 06:08 AM classification run</div>
+      </div>
+      <table class="risk-table">
+        <thead>
+          <tr>
+            <th>Vehicle</th>
+            <th>Risk Score</th>
+            <th>Level</th>
+            <th>Dominant Factor</th>
+            <th>Route</th>
+            <th>Est. Shortfall</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="vid">EV-09</td>
+            <td class="risk-pct high">81%</td>
+            <td><span class="risk-badge rb-high">HIGH</span></td>
+            <td>Aux Load Deviation</td>
+            <td style="font-family:var(--mono);color:var(--ink3)">R-04</td>
+            <td style="font-family:var(--mono);color:var(--accent)">−14%</td>
+            <td><button class="action-btn hold">Hold</button></td>
+          </tr>
+          <tr>
+            <td class="vid">EV-17</td>
+            <td class="risk-pct high">74%</td>
+            <td><span class="risk-badge rb-high">HIGH</span></td>
+            <td>Aux Load + Cargo Weight</td>
+            <td style="font-family:var(--mono);color:var(--ink3)">R-09</td>
+            <td style="font-family:var(--mono);color:var(--accent)">−11%</td>
+            <td><button class="action-btn hold">Hold</button></td>
+          </tr>
+          <tr>
+            <td class="vid">EV-23</td>
+            <td class="risk-pct high">68%</td>
+            <td><span class="risk-badge rb-high">HIGH</span></td>
+            <td>Cargo Weight Variance</td>
+            <td style="font-family:var(--mono);color:var(--ink3)">R-12</td>
+            <td style="font-family:var(--mono);color:var(--amber)">−8%</td>
+            <td><button class="action-btn">Review</button></td>
+          </tr>
+          <tr>
+            <td class="vid">EV-04</td>
+            <td class="risk-pct med">61%</td>
+            <td><span class="risk-badge rb-med">MED</span></td>
+            <td>Thermal Coefficient Error</td>
+            <td style="font-family:var(--mono);color:var(--ink3)">R-07</td>
+            <td style="font-family:var(--mono);color:var(--amber)">−6%</td>
+            <td><button class="action-btn">Monitor</button></td>
+          </tr>
+          <tr>
+            <td class="vid">EV-31</td>
+            <td class="risk-pct med">58%</td>
+            <td><span class="risk-badge rb-med">MED</span></td>
+            <td>Driver Pattern Variance</td>
+            <td style="font-family:var(--mono);color:var(--ink3)">R-02</td>
+            <td style="font-family:var(--mono);color:var(--ink3)">−4%</td>
+            <td><button class="action-btn">Monitor</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /shell -->
+</body>
+</html>

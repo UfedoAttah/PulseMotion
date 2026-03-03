@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PulseMotion — Weekly Mission Energy Classification Report</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0e0e0e;--paper:#ffffff;--bg:#f5f5f3;--rule:#e0ddd8;--accent:#c8390a;--green:#2d6a4f;--amber:#b5621e;--muted:#6b6b6b;--mono:'DM Mono',monospace;--sans:'DM Sans',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.page{max-width:900px;margin:0 auto;padding:0}
+/* COVER */
+.cover{background:var(--ink);color:var(--paper);padding:56px 64px;border-bottom:4px solid var(--accent)}
+.cover-meta{font-family:var(--mono);font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:48px;display:flex;justify-content:space-between}
+.cover-title{font-size:28px;font-weight:600;letter-spacing:-0.02em;color:var(--paper);margin-bottom:10px}
+.cover-sub{font-family:var(--mono);font-size:12px;color:rgba(255,255,255,0.45);letter-spacing:0.08em;margin-bottom:48px}
+.cover-details{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid rgba(255,255,255,0.1);padding-top:32px}
+.cd-item{padding-right:24px}
+.cd-label{font-family:var(--mono);font-size:9px;letter-spacing:0.16em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:6px}
+.cd-value{font-size:18px;font-weight:600;color:var(--paper)}
+.cd-value.amber{color:#e09a45}
+.cd-value.red{color:#e05a2b}
+/* BODY */
+.body-section{background:var(--paper);padding:40px 64px;border-bottom:1px solid var(--rule)}
+.body-section:last-child{border-bottom:none}
+.section-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:28px;padding-bottom:14px;border-bottom:1px solid var(--rule)}
+.section-label{font-family:var(--mono);font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent)}
+.section-title{font-size:18px;font-weight:600;color:var(--ink);letter-spacing:-0.01em;margin-top:4px}
+/* FLEET SUMMARY GRID */
+.summary-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);margin-bottom:32px}
+.sg-cell{background:var(--paper);padding:20px 18px}
+.sg-label{font-family:var(--mono);font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.sg-value{font-size:24px;font-weight:700;color:var(--ink);line-height:1}
+.sg-value.red{color:var(--accent)}
+.sg-value.amber{color:var(--amber)}
+.sg-value.green{color:var(--green)}
+.sg-sub{font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:4px}
+.accuracy-note{background:#f0f8f4;border:1px solid #b7d4c5;border-left:3px solid var(--green);padding:14px 18px;font-size:13px;color:#1a4a33}
+.accuracy-note span{font-weight:600}
+/* ATTRIBUTION */
+.attr-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.attr-bars{display:flex;flex-direction:column;gap:16px}
+.attr-bar-row{display:flex;flex-direction:column;gap:6px}
+.bar-label{display:flex;justify-content:space-between;font-size:13px}
+.bar-name{color:var(--ink);font-weight:500}
+.bar-pct{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.bar-track{height:8px;background:var(--rule);position:relative}
+.bar-fill{height:100%;background:var(--ink);transition:width .3s}
+.bar-fill.accent{background:var(--accent)}
+.bar-fill.amber{background:#c47a1e}
+.bar-fill.mid{background:#5a7a6a}
+.bar-fill.light{background:#9aaa9a}
+.attr-notes{display:flex;flex-direction:column;gap:12px}
+.note-card{border:1px solid var(--rule);padding:16px 18px}
+.note-cat{font-family:var(--mono);font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.note-text{font-size:13px;color:var(--muted);line-height:1.55}
+/* TABLE */
+.risk-table{width:100%;border-collapse:collapse;font-size:13px}
+.risk-table th{font-family:var(--mono);font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 14px;border-bottom:2px solid var(--rule);background:var(--bg)}
+.risk-table td{padding:12px 14px;border-bottom:1px solid var(--rule)}
+.risk-table tr:last-child td{border-bottom:none}
+.risk-table tr:hover td{background:#fafaf8}
+.badge{display:inline-block;padding:2px 8px;font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:0.08em}
+.badge.high{background:#fde8e2;color:#a82a0a}
+.badge.med{background:#fef3e2;color:#9a5a12}
+.badge.low{background:#e8f4ee;color:#1a5a3a}
+.outcome-abort{color:var(--accent);font-weight:600}
+.outcome-complete{color:var(--green)}
+.outcome-nearabort{color:var(--amber)}
+/* INSIGHT */
+.insight-body{font-size:15px;color:var(--ink);line-height:1.8;max-width:680px}
+.insight-body p{margin-bottom:16px}
+.insight-body p:last-child{margin-bottom:0}
+.insight-body strong{font-weight:600}
+.insight-sign{margin-top:32px;padding-top:24px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;align-items:flex-end}
+.sign-name{font-size:14px;font-weight:600;color:var(--ink)}
+.sign-role{font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:2px}
+.sign-date{font-family:var(--mono);font-size:11px;color:var(--muted)}
+/* DISCLAIMER */
+.disclaimer{background:var(--bg);padding:24px 64px;font-family:var(--mono);font-size:10px;color:var(--muted);line-height:1.7;border-top:2px solid var(--rule)}
+</style>
+</head>
+<body>
+<div style="background:#0e0e0e;padding:12px 32px;display:flex;align-items:center;justify-content:space-between;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.08em;">
+  <a href="/pulsemotion/" style="color:#f5f5f3;text-decoration:none;opacity:0.7;">← Back to PulseMotion</a>
+  <a href="/pulsemotion/dashboard/" style="color:#f5f5f3;text-decoration:none;opacity:0.7;">View Dashboard →</a>
+</div>
+<div class="page">
+
+<!-- COVER -->
+<div class="cover">
+  <div class="cover-meta">
+    <span>PulseMotion // Confidential — Investor Copy</span>
+    <span>Report ID: PM-W04-2026</span>
+  </div>
+  <div class="cover-title">Weekly Mission Energy Classification Report</div>
+  <div class="cover-sub">Week 04 · 20–26 January 2026 · Pilot Fleet Alpha — Depot North</div>
+  <div class="cover-details">
+    <div class="cd-item"><div class="cd-label">Total Trips</div><div class="cd-value">147</div></div>
+    <div class="cd-item"><div class="cd-label">Mission Aborts</div><div class="cd-value red">9</div></div>
+    <div class="cd-item"><div class="cd-label">Near-Aborts</div><div class="cd-value amber">14</div></div>
+    <div class="cd-item"><div class="cd-label">High-Risk Flagged</div><div class="cd-value">22</div></div>
+    <div class="cd-item"><div class="cd-label">Fleet Score</div><div class="cd-value">67/100</div></div>
+  </div>
+</div>
+
+<!-- SECTION A: FLEET SUMMARY -->
+<div class="body-section">
+  <div>
+    <div class="section-label">Section A</div>
+    <div class="section-title">Fleet Summary</div>
+  </div>
+  <div style="height:24px"></div>
+
+  <div class="summary-grid">
+    <div class="sg-cell"><div class="sg-label">Total Trips</div><div class="sg-value">147</div><div class="sg-sub">Week 04</div></div>
+    <div class="sg-cell"><div class="sg-label">Confirmed Aborts</div><div class="sg-value red">9</div><div class="sg-sub">6.1% abort rate</div></div>
+    <div class="sg-cell"><div class="sg-label">Near-Aborts</div><div class="sg-value amber">14</div><div class="sg-sub">Reserve &lt;8% at close</div></div>
+    <div class="sg-cell"><div class="sg-label">High-Risk Dispatched</div><div class="sg-value amber">22</div><div class="sg-sub">Risk score ≥65%</div></div>
+    <div class="sg-cell"><div class="sg-label">Flag Accuracy</div><div class="sg-value green">79%</div><div class="sg-sub">Simulated model</div></div>
+  </div>
+
+  <div class="accuracy-note">
+    <span>Model calibration note:</span> 79% flag accuracy reflects Week 4 of the simulated classification model. Confidence intervals will narrow with real fleet data ingestion. This figure is not a performance claim — it is a calibration baseline.
+  </div>
+</div>
+
+<!-- SECTION B: ATTRIBUTION -->
+<div class="body-section">
+  <div>
+    <div class="section-label">Section B</div>
+    <div class="section-title">Failure Attribution Breakdown</div>
+  </div>
+  <div style="height:24px"></div>
+
+  <div class="attr-grid">
+    <div class="attr-bars">
+      <div class="attr-bar-row">
+        <div class="bar-label"><span class="bar-name">Auxiliary Load Variance</span><span class="bar-pct">38%</span></div>
+        <div class="bar-track"><div class="bar-fill accent" style="width:38%"></div></div>
+      </div>
+      <div class="attr-bar-row">
+        <div class="bar-label"><span class="bar-name">Cargo Weight Underestimation</span><span class="bar-pct">27%</span></div>
+        <div class="bar-track"><div class="bar-fill amber" style="width:27%"></div></div>
+      </div>
+      <div class="attr-bar-row">
+        <div class="bar-label"><span class="bar-name">Thermal Efficiency Deviation</span><span class="bar-pct">22%</span></div>
+        <div class="bar-track"><div class="bar-fill mid" style="width:22%"></div></div>
+      </div>
+      <div class="attr-bar-row">
+        <div class="bar-label"><span class="bar-name">Driver Pattern Variance</span><span class="bar-pct">13%</span></div>
+        <div class="bar-track"><div class="bar-fill light" style="width:13%"></div></div>
+      </div>
+
+      <div style="margin-top:16px;padding:14px 16px;background:#fff8f6;border:1px solid #f0d0c5;font-size:12px;color:#7a3020;font-family:var(--mono)">
+        Dominant failure cause this week: Auxiliary Load Variance (38% of classified aborts)
+      </div>
+    </div>
+    <div class="attr-notes">
+      <div class="note-card"><div class="note-cat">Auxiliary Load Variance</div><div class="note-text">Refrigeration units and PTO equipment drawing above the pre-departure energy model estimate. Worst offenders: EV-09, EV-17. Correction: update baseline load profile for refrigerated routes.</div></div>
+      <div class="note-card"><div class="note-cat">Cargo Weight Underestimation</div><div class="note-text">Payload variance of +12–18% above manifest values recorded on 4 of 9 aborts. Dispatch weigh-in process inconsistency is the likely operational cause.</div></div>
+      <div class="note-card"><div class="note-cat">Thermal Deviation</div><div class="note-text">Week 04 ambient temperatures averaged 3.2°C. Thermal coefficient applied in dispatch model was calibrated for 7°C. Gap closes as seasonal baseline recalibrates.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION C: HEAT MAP TABLE -->
+<div class="body-section">
+  <div>
+    <div class="section-label">Section C</div>
+    <div class="section-title">Vehicle Risk Heat Map — Week 04</div>
+  </div>
+  <div style="height:24px"></div>
+
+  <table class="risk-table">
+    <thead>
+      <tr>
+        <th>Vehicle ID</th>
+        <th>Dispatch Risk %</th>
+        <th>Risk Level</th>
+        <th>Dominant Factor</th>
+        <th>Trip Outcome</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="font-family:var(--mono);font-weight:500">EV-09</td>
+        <td style="font-family:var(--mono)">81%</td>
+        <td><span class="badge high">HIGH</span></td>
+        <td>Aux Load Deviation</td>
+        <td class="outcome-abort">Abort (km 34)</td>
+        <td style="color:var(--muted)">Refrigeration overload confirmed</td>
+      </tr>
+      <tr>
+        <td style="font-family:var(--mono);font-weight:500">EV-17</td>
+        <td style="font-family:var(--mono)">74%</td>
+        <td><span class="badge high">HIGH</span></td>
+        <td>Aux Load Deviation</td>
+        <td class="outcome-nearabort">Near-Abort</td>
+        <td style="color:var(--muted)">Reserve reached 6% at terminus</td>
+      </tr>
+      <tr>
+        <td style="font-family:var(--mono);font-weight:500">EV-23</td>
+        <td style="font-family:var(--mono)">68%</td>
+        <td><span class="badge high">HIGH</span></td>
+        <td>Cargo Weight Variance</td>
+        <td class="outcome-abort">Abort (km 51)</td>
+        <td style="color:var(--muted)">Manifest weight −16% vs actual</td>
+      </tr>
+      <tr>
+        <td style="font-family:var(--mono);font-weight:500">EV-04</td>
+        <td style="font-family:var(--mono)">61%</td>
+        <td><span class="badge med">MED</span></td>
+        <td>Thermal Coefficient Error</td>
+        <td class="outcome-nearabort">Near-Abort</td>
+        <td style="color:var(--muted)">Ambient temp 2.1°C below model</td>
+      </tr>
+      <tr>
+        <td style="font-family:var(--mono);font-weight:500">EV-31</td>
+        <td style="font-family:var(--mono)">58%</td>
+        <td><span class="badge med">MED</span></td>
+        <td>Driver Pattern Variance</td>
+        <td class="outcome-complete">Complete</td>
+        <td style="color:var(--muted)">Consumption 9% above projection</td>
+      </tr>
+      <tr>
+        <td style="font-family:var(--mono);font-weight:500">EV-12</td>
+        <td style="font-family:var(--mono)">34%</td>
+        <td><span class="badge low">LOW</span></td>
+        <td>Thermal Coefficient Error</td>
+        <td class="outcome-complete">Complete</td>
+        <td style="color:var(--muted)">Within tolerance — no action needed</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- SECTION D: OPERATIONAL INSIGHT -->
+<div class="body-section">
+  <div>
+    <div class="section-label">Section D</div>
+    <div class="section-title">Operational Insight Summary</div>
+  </div>
+  <div style="height:24px"></div>
+
+  <div class="insight-body">
+    <p>Week 04 produced a fleet abort rate of <strong>6.1%</strong> — above the modelled acceptable threshold of 4.0% for a fleet of this operational profile. This is the first week in which all nine aborts have been attributed to a classified dominant cause. Prior to PulseMotion instrumentation, these events would have been recorded simply as mission failures with no causal structure.</p>
+
+    <p><strong>The most operationally significant finding this week is the concentration of abort events in the auxiliary load category (38%).</strong> Two vehicles — EV-09 and EV-17 — are responsible for five of the nine aborts, both linked to refrigeration unit overload conditions that were not reflected in the pre-departure energy model. This is a solvable operational problem: updating the baseline load profile for refrigerated routes would reduce classified abort risk for these vehicles immediately.</p>
+
+    <p>Cargo weight underestimation (27%) represents the second structural issue and requires a process intervention rather than a model adjustment. The gap between manifested and actual payload weights of 12–18% on affected routes suggests a dispatch weigh-in inconsistency that sits outside the PulseMotion system — but would not have been identified without attribution data.</p>
+
+    <p>Thermal coefficient deviation (22%) is partially a seasonal calibration issue. As the model ingests more cold-weather data across Week 05–06, the baseline thermal adjustment will narrow. No operational intervention is recommended at this time; this is a model maturation event.</p>
+
+    <p><strong>Fleet Reliability Score: 67/100.</strong> This score will be recalculated weekly. It reflects the proportion of dispatches completing within 5% of projected energy consumption, weighted by route complexity. A score of 67 is not a performance benchmark — it is a starting baseline. Its value lies in the trajectory, not the absolute figure.</p>
+  </div>
+
+  <div class="insight-sign">
+    <div>
+      <div class="sign-name">PulseMotion Classification Engine</div>
+      <div class="sign-role">Automated Weekly Report — Phase 1 Pilot Output</div>
+    </div>
+    <div class="sign-date">26 January 2026</div>
+  </div>
+</div>
+
+<div class="disclaimer">
+  CONFIDENTIAL — INVESTOR COPY &nbsp;|&nbsp; All data in this report is simulated. Vehicle IDs, trip counts, abort rates, and failure attribution percentages are generated from a synthetic scenario model for demonstration and investor review purposes. No real fleet data has been processed. No performance claims are made. This document is intended to demonstrate the output format and classification methodology of PulseMotion Phase 1. &nbsp;|&nbsp; <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cf
